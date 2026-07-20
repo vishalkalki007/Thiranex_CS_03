@@ -1,0 +1,32 @@
+public class Main {
+    public static void main(String[] args) {
+        SecureAuthManager auth = new SecureAuthManager();
+
+        System.out.println("--- 1. Testing Registration ---");
+        auth.registerUser("alice_dev", "alice@example.com", "SecureP@ssw0rd123");
+        
+        // Attempt registration with invalid password (too short)
+        auth.registerUser("bob_dev", "bob@example.com", "123"); 
+
+        System.out.println("\n--- 2. Testing Authentication ---");
+        // Incorrect password
+        auth.loginUser("alice_dev", "WrongPassword");
+
+        // Valid login
+        String token = auth.loginUser("alice_dev", "SecureP@ssw0rd123");
+        
+        if (token != null) {
+            System.out.println("Active Session Verified: " + auth.isAuthenticated(token));
+        }
+
+        System.out.println("\n--- 3. Testing SQL Injection Attempt ---");
+        // Malicious input attempt designed to bypass standard SQL checks
+        auth.loginUser("alice_dev' OR '1'='1", "anything");
+
+        System.out.println("\n--- 4. Testing Session Termination (Logout) ---");
+        if (token != null) {
+            auth.logoutUser(token);
+            System.out.println("Active Session Verified After Logout: " + auth.isAuthenticated(token));
+        }
+    }
+}
